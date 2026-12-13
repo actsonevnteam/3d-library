@@ -21,17 +21,17 @@ python3 scripts/product.py "$ROOT" GLT_21 LVT_V05
 
 ## 02 · Dựng mới hoặc sửa dòng gốc
 
-1. Đọc quy tắc dự án, header script dựng dòng và bảng hiệu chỉnh. Dùng nguồn `<Line>/build_*.py` hoặc script chung tương ứng. Bộ kit chỉ có thành phẩm editable. Nếu thiếu project build, dựng trên bản làm việc riêng và nêu rõ phần chưa cập nhật vào nguồn.
+1. Đọc quy tắc dự án, header script dựng dòng và bảng hiệu chỉnh. Dùng nguồn `Source/<Line>/build_*.py` hoặc script chung tương ứng. Bộ kit chỉ có thành phẩm editable. Nếu thiếu project build, dựng trên bản làm việc riêng và nêu rõ phần chưa cập nhật vào nguồn.
 2. Với dòng mới, dựng **một shade mẫu**. So hình chính diện, nghiêng, sau, đáy, đóng và mở. Canh silhouette bằng chồng ảnh cùng tiêu cự, kiểm tỷ lệ giữa từng phần, không ép theo ảnh quảng cáo ghép. Duyệt hình rồi duyệt vật liệu mẫu trước khi nhân shade. Giữ các duyệt còn hiệu lực khi sửa cục bộ.
 3. Mô hình hoá thành vỏ và lòng trong, khe ráp, wiper, lỗ thông và chân đế. Kiểm cạnh bo, normals, mặt đồng phẳng nhấp nháy, xuyên mesh và tiếp xúc ở đầu, giữa, cuối hành trình. Lỗ phải có lòng. Tem sau không lộ qua mặt trước nếu mẫu thật không có. Loại vết xước, vết son, sticker tester.
 4. Dùng outline logo chính thức, kiểm cả khoảng âm và chiều đọc. BBIA viết hoa, hince không chân. Phân biệt in, dập, nhựa trong, nhám và foil theo mẫu. Một điểm phản sáng chưa chứng minh bề mặt mạ bạc.
 5. Giữ **một file .blend mỗi dòng**, tất cả shade trong lưới không chồng. Dùng chung mesh khi hình học giống nhau. Mỗi shade có collection asset, root Empty ở tâm đáy Z=0 với `instance_offset` bằng vị trí root và metadata `bcpp_*`. Mỗi bộ phận thuộc đúng một collection. Giữ UUID, mã và vocabulary của kho. Scene dùng mét, hiển thị mm. Top level chỉ dòng sản phẩm và `Preview`, một `CAM_Preview` và `Light_Preview`.
-6. Trong project nguồn, build bằng tham số của dòng (`--no-render` khi hỗ trợ), rồi `make_library.py` theo đúng chế độ một file hoặc `PER_SHADE`. Chuẩn hoá bằng quy trình có sẵn. Không tự ghi manifest hay catalog UUID. Chạy `check_library.py` cho tất cả dòng bị ảnh hưởng, xử lý tới 0 lỗi. Sau đó `export_web.py` và `render_previews.py` cho dòng đổi hình/vật liệu, đồng bộ app bằng `npm run sync` nếu thuộc phạm vi. Chỉ xuất spin đủ bộ hoặc publish khi được yêu cầu.
+6. Trong thư mục `Source/` của project, build bằng tham số của dòng (`--no-render` khi hỗ trợ), rồi `make_library.py` theo đúng chế độ một file hoặc `PER_SHADE`. Chuẩn hoá bằng quy trình có sẵn. Không tự ghi manifest hay catalog UUID. Chạy `check_library.py` cho tất cả dòng bị ảnh hưởng, xử lý tới 0 lỗi. Sau đó `export_web.py` cho dòng đổi hình/vật liệu và dùng `render_previews.py` khi cần ảnh thẻ, đồng bộ app bằng `npm run sync` nếu thuộc phạm vi. Chỉ xuất spin đủ bộ hoặc publish khi được yêu cầu.
 
 Ví dụ kiểm file đã gom trong dự án nguồn, từ thư mục gốc. Thay `blender` bằng executable trên máy.
 
 ```bash
-blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P check_library.py -- "$PWD/Assets/BBIA/BBIA Glow Tint.blend"
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P Source/check_library.py -- "$PWD/Assets/BBIA/BBIA Glow Tint.blend"
 ```
 
 ## 03 · Lấy asset, bố trí và tạo chuyển động
@@ -55,7 +55,7 @@ root, shade = product["append_product"](root_dir, "GLT_21", (0, 0, 0))
 
 1. So lần lượt **ảnh Nukki → nguồn dòng → bản Append → render → hậu kỳ** ở cùng vùng và cùng không gian sRGB. Tách nắp, ruột, vỏ và đáy trong, né logo, biên và highlight. Ghi trung vị từng kênh và sai số. Khi hiệu chỉnh bảng shade, nhắm lệch tối đa 2 mức mỗi kênh nếu khả thi, ghi rõ phần vượt. Không áp ngưỡng này cho mọi pixel dưới đèn sáng tạo.
 2. Xem view transform, exposure, cân bằng trắng, vật phản xạ và ánh sáng hắt. Với Cycles và nhiều lớp trong suốt, thử transmission ≥ 8, tổng bounce ≥ 12. So lại dưới nguồn sáng trung tính. Nếu chỉ file Append cũ sai, nhập lại từ bản đúng. Nếu chỉ ảnh job lệch, chỉnh đèn hoặc mask của job.
-3. **Glow Tint 21 Bloom** từng bị nắp hồng phấn dưới đèn mạnh. Bảng `LastVelvetTint/bbia_tint_shades.json` ghi nắp sRGB (228, 114, 147), thân (228, 106, 143). Trên đúng Nukki Watercolor 21 kích thước 231 × 640, so trung vị vùng nắp `89,27,141,94` và thân `82,336,148,443` theo thứ tự trái, trên, phải, dưới từ góc trái trên. Không bê vùng đo sang bản resize hoặc ảnh khác góc.
+3. **Glow Tint 21 Bloom** từng bị nắp hồng phấn dưới đèn mạnh. Bảng `Source/LastVelvetTint/bbia_tint_shades.json` ghi nắp sRGB (228, 114, 147), thân (228, 106, 143). Trên đúng Nukki Watercolor 21 kích thước 231 × 640, so trung vị vùng nắp `89,27,141,94` và thân `82,336,148,443` theo thứ tự trái, trên, phải, dưới từ góc trái trên. Không bê vùng đo sang bản resize hoặc ảnh khác góc.
 4. Giữ luật `fit="flat"` của Glow Tint, chuyển sRGB sang linear đúng một lần. Không refit bằng công cụ calibrate chung để bù một setup. Các giá trị trên chỉ dành cho 21 Bloom. Với 22 Blush, `nukki_cap` đang trống, nắp là **ước lượng** theo chênh lệch nắp và thân của dòng. Không báo đã đo từ ảnh thực.
 
 ## 05 · Bàn giao
